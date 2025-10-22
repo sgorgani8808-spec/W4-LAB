@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gallery</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, Arial, sans-serif;
+    }
+
+    header, footer {
+      padding: 1rem;
+    }
+
+    .gallery {
+      list-style: none;
+      margin: 16px auto;
+      max-width: 1100px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .gallery li {
+      position: relative;
+      border: 1px solid #e5eaf0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+    }
+
+    .caption {
+      display: block;
+      padding: 0.6rem 0.75rem;
+      font-weight: 600;
+      border-top: 1px solid #e5eaf0;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .description {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 56px;
+      background: rgba(0, 0, 0, 0.84);
+      color: #fff;
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      visibility: hidden;
+    }
+
+    .gallery li:hover .description {
+      visibility: visible;
+    }
+
+    /* Overlay Background */
+    #overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 100vw;
+      background: rgba(0, 0, 0, 0.7);
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 998;
+    }
+
+    /* Info Box */
+    #infoBox {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.9);
+      color: #fff;
+      padding: 20px;
+      width: 90%;
+      max-width: 320px;
+      border-radius: 10px;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #infoHeading {
+      margin-top: 0;
+    }
+
+    #closeInfo {
+      color: yellow;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    @media (max-width: 400px) {
+      #infoBox {
+        font-size: 0.9rem;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Gallery</h1>
+    <nav>
+      <a href="index.html">Home</a> • 
+      <a href="adopt.html">Adoptable Pets</a>
+    </nav>
+  </header>
+
+  <main>
+    <ul id="gallery" class="gallery"></ul>
+  </main>
+
+  <!-- Background Overlay -->
+  <div id="overlay"></div>
+
+  <!-- Floating Info Box -->
+  <div id="infoBox">
+    <h2 id="infoHeading"></h2>
+    <p id="infoText"></p>
+    <a href="#" id="closeInfo">Click This To Close</a>
+  </div>
+
+  <footer>
+    <small>Tip: prep all images to the same size (e.g., 1600×1200, 4:3).</small>
+  </footer>
+
+  <script>
+    const openCaptionTag = '<span class="caption">';
+    const closeCaptionTag = '</span>';
+    const openDescTag = '<div class="description">';
+    const closeDescTag = '</div>';
+
+    const imageFiles = [
+      'gallery-01.jpg', 'gallery-02.jpg', 'gallery-03.jpg', 'gallery-04.jpg', 'gallery-05.jpg',
+      'gallery-06.jpg', 'gallery-07.jpg', 'gallery-08.jpg', 'gallery-09.jpg', 'gallery-10.jpg'
+    ];
+
+    const captionTexts = [
+      'Buddy at the park', 'Luna by the window', 'Max after grooming', 'Coco’s bandana', 'Milo playing fetch',
+      'Zoe’s stare', 'Ollie naptime', 'Hazel explores', 'Finn at the beach', 'Nala’s first day'
+    ];
+
+    const descTexts = [
+      'Fetch pro—Lake Merritt laps daily.',
+      'Sunbeam nap specialist.',
+      'Fresh trim; big strut.',
+      'Accessorized & adorable.',
+      'Never met a tennis ball he didn’t like.',
+      'You blink, she wins.',
+      'Dreaming of treats.',
+      'Curious nose, wagging tail.',
+      'Salt air, sandy paws, pure joy.',
+      'Shy, already loved.'
+    ];
+
+    // Build gallery HTML
+    const list = document.getElementById('gallery');
+    let html = '';
+    for (let i = 0; i < imageFiles.length; i++) {
+      const idValue = `photo${i + 1}`;
+      html += `
+        <li id="${idValue}">
+          <img src="images/${imageFiles[i]}" alt="${captionTexts[i]}">
+          ${openCaptionTag}${captionTexts[i]}${closeCaptionTag}
+          ${openDescTag}${descTexts[i]}${closeDescTag}
+        </li>`;
+    }
+    list.innerHTML = html;
+
+    // Info box & overlay refs
+    const infoBox = document.getElementById('infoBox');
+    const infoHeading = document.getElementById('infoHeading');
+    const infoText = document.getElementById('infoText');
+    const closeLink = document.getElementById('closeInfo');
+    const overlay = document.getElementById('overlay');
+
+    function showInfoBox(index) {
+      infoHeading.innerHTML = captionTexts[index];
+      infoText.innerHTML = descTexts[index];
+      infoBox.style.visibility = 'visible';
+      overlay.style.visibility = 'visible';
+      setTimeout(() => {
+        infoBox.style.opacity = '1';
+        overlay.style.opacity = '1';
+      }, 10);
+    }
+
+    function closeInfoBox() {
+      infoBox.style.opacity = '0';
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        infoBox.style.visibility = 'hidden';
+        overlay.style.visibility = 'hidden';
+      }, 300);
+    }
+
+    closeLink.addEventListener('click', function(event) {
+      event.preventDefault();
+      closeInfoBox();
+    });
+
+    overlay.addEventListener('click', closeInfoBox);
+
+    for (let i = 0; i < captionTexts.length; i++) {
+      const listItem = document.getElementById(`photo${i + 1}`);
+      const caption = listItem.querySelector('.caption');
+      caption.addEventListener('click', () => showInfoBox(i));
+    }
+  </script>
+</body>
+</html>
